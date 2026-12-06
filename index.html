@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- /frame-runtime -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project LAMBDA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a science-fair display, confident and clear for judges walking by
+   IDEA a mission briefing for a next-generation space station, with solar wings drawn to scale
+   PICTURE three solar wings sized to the true area each panel type needs for the chosen power
+   COLOUR deep orbit-night ground, starlight ink; series red/blue/green from the paper's graphs; green = winner
+   TYPE Saira Semi Condensed (aerospace lettering) + IBM Plex Sans
+   LAYOUT title across the top, live wing comparison full-width beneath; phone stacks title, wings, slider */
+:root{color-scheme:dark;--bg:#0b1026;--bg2:#121a3a;--line:#26305a;--ink:#eef1fb;--mute:#a6b0d2;--leg:#f2555a;--iro:#4c8dff;--imm:#22ad74;--immh:#5fe0a8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Semi Condensed","Arial Narrow",sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px);margin-bottom:18px}
+h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 14px;max-width:68ch}
+a{color:var(--immh)}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding:12px max(5vw,16px)}
+nav b{font-family:"Saira Semi Condensed",sans-serif;font-size:20px;margin-right:auto}
+nav a{color:var(--mute);text-decoration:none;font-size:15px;padding:6px 0}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+nav b a{color:var(--ink);font-size:20px;padding:0}
+nav a.cta{color:#04170e;background:var(--imm);font-weight:600;padding:8px 14px;border-radius:22px}
+nav a.cta:hover,nav a.cta:focus-visible{background:var(--immh);color:#04170e}
+nav a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+@media(max-width:900px){nav{position:static}}
+[hidden]{display:none!important}
+</style>
+<nav><div class="wrap"><b><a href="#top">Project: LAMBDA</a></b><a href="#question">Question</a><a href="#research">Research</a><a href="#methods">Methods</a><a href="#results">Results</a><a href="#conclusion">Conclusion</a><a href="#sources">Sources</a><a href="#model" class="cta" id="navm">Station model &amp; orbit</a></div></nav>
+<div id="v-paper">
+
+<style>
+.hero{background:radial-gradient(120% 90% at 100% 0%,#24306b 0%,transparent 55%),linear-gradient(180deg,#0e1533,var(--bg))}
+.hero h1{font-size:clamp(46px,8vw,92px);font-weight:800}
+.hero h1 span{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:500;color:var(--mute);margin-top:12px;letter-spacing:0}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:30px}
+.ask{font-size:19px;border-left:3px solid var(--imm);padding-left:16px;margin:0}
+.ask small{display:block;color:var(--mute);font-size:14px;margin-bottom:4px}
+.meta{color:var(--mute);font-size:15px;margin-top:18px}
+.meta strong{color:var(--ink);font-weight:600}
+.go{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 18px;border:1.5px solid var(--imm);border-radius:24px;color:var(--ink);text-decoration:none;font-weight:600}
+.go:hover,.go:focus-visible{background:var(--imm);color:#04170e}
+@media(max-width:760px){.top{grid-template-columns:1fr}}
+.board{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,30px)}
+.bhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;margin-bottom:18px}
+.bhead h3{font-size:clamp(22px,2.6vw,28px);margin:0}
+.ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ctl label{color:var(--mute);font-size:15px}
+.ctl output{font:700 28px "Saira Semi Condensed",sans-serif;min-width:4.6em}
+input[type=range]{-webkit-appearance:none;appearance:none;width:min(260px,60vw);height:44px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--imm) var(--p,30%),var(--line) var(--p,30%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--imm)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--ink);margin-top:-9px;border:3px solid var(--imm)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid var(--imm)}
+input[type=range]:focus-visible{outline:2px solid var(--immh);outline-offset:2px;border-radius:6px}
+.row{display:grid;grid-template-columns:11em minmax(0,1fr) 10.5em;gap:18px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.row .nm{font:700 20px "Saira Semi Condensed",sans-serif;display:flex;align-items:center;gap:10px}
+.row .nm i{width:12px;height:12px;border-radius:3px;flex:none}
+.row .nm em{font:500 13px "IBM Plex Sans",sans-serif;color:var(--mute);display:block}
+.lane{display:flex;align-items:center;min-height:30px}
+.mast{width:6px;align-self:stretch;background:#8b93b5;border-radius:2px;margin-right:4px;flex:none}
+.wing{aspect-ratio:4/1;border-radius:3px;transition:width .5s ease;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 2px),rgba(11,16,38,.75) calc(12.5% - 2px) 12.5%),repeating-linear-gradient(0deg,transparent 0 calc(25% - 2px),rgba(11,16,38,.75) calc(25% - 2px) 25%),linear-gradient(160deg,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 70%,#000))}
+.fig2{text-align:right}
+.fig2 b{font:700 24px "Saira Semi Condensed",sans-serif;display:block}
+.fig2 span{color:var(--mute);font-size:15px}
+.best{display:inline-block;font:600 13px "IBM Plex Sans",sans-serif;background:var(--imm);color:#04170e;padding:2px 8px;border-radius:20px;margin-left:10px;white-space:nowrap}
+.save{margin:16px 0 0;font-size:17px}
+.save b{color:var(--immh)}
+.note{color:var(--mute);font-size:14px;margin-top:6px}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.row .lane{grid-column:1/-1;grid-row:2}.fig2 b{font-size:20px}}
+</style>
+<header class="band hero" id="top"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Project: LAMBDA<span>Designing a more efficient International Space Station</span></h1>
+    </div>
+    <div>
+      <p class="ask"><small>Our question</small>Is there a way to make a more efficient proposal model of the ISS?</p>
+      <p class="meta"><strong>Kim, Kong &amp; Tomar</strong> · Riverwatch Middle School, 8th grade<br>Teachers: Charnecky and Grasso · December 8, 2026</p>
+      <a class="go" href="#model">Explore the 3D station and its orbit →</a>
+    </div>
+  </div>
+  <section class="board" aria-labelledby="wt">
+    <div class="bhead">
+      <h3 id="wt">Solar wing needed to make the same power, drawn to scale</h3>
+      <div class="ctl"><label for="kw">Power target</label><input id="kw" type="range" min="10" max="300" step="10" value="100"><output id="kwo" for="kw" class="num">100 kW</output></div>
+    </div>
+    <div id="rows"></div>
+    <p class="save" id="save"></p>
+    <p class="note">Wing area is drawn to true scale. Areas and masses are calculated from the kW/m² and kg/m² values in our results.</p>
+  </section>
+</div></header>
+
+<style>
+.qgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.qgrid div{border-top:2px solid var(--line);padding-top:16px}
+.abs{background:var(--bg2);border-block:1px solid var(--line)}
+.abs .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px}
+@media(max-width:800px){.qgrid,.abs .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band" id="question"><div class="wrap">
+  <h2>Can the ISS be built again, but better?</h2>
+  <div class="qgrid">
+    <div><h3>Purpose</h3><p>To figure out if the ISS can be done again in the future, but more efficiently and enhanced compared to the original.</p></div>
+    <div><h3>Problem</h3><p>Is there a way to make an enhanced and more modern version of the ISS?</p></div>
+    <div><h3>Hypothesis</h3><p>If we compare different solar panels and find the most mass- and energy-dense one, then we can make the station more efficient. We expected this because we used official NASA and space-tech company sources and used math to test whether each panel was efficient.</p></div>
+  </div>
+</div></section>
+<section class="band abs"><div class="wrap">
+  <h2>Abstract</h2>
+  <p>Our purpose was to figure out how to make a more efficient ISS (International Space Station). We hypothesized that we could make it more efficient in one main way: power. We made models of the station and calculated power production, cost, orbital periods, the ISS's power production and average solar coverage. We concluded that the solar panels for LAMBDA can be designed to be more efficient, so our hypothesis was correct.</p>
+</div></section>
+
+<style>
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.cards{display:grid;gap:14px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 14px}
+.card i{grid-row:1/3;border-radius:4px;background:var(--c)}
+.card h3{font-size:21px;margin:0}
+.card p{margin:0;color:var(--mute)}
+@media(max-width:800px){.rgrid{grid-template-columns:1fr}}
+</style>
+<section class="band" id="research"><div class="wrap">
+  <h2>Research: start from the ISS, then fix its weakest part</h2>
+  <div class="rgrid">
+    <div>
+      <h3>Mapping the station</h3>
+      <p>We started by researching the layout of the ISS and its modules as a reference for Project: LAMBDA. We mapped out the modules, the layout and the order the station would be built in.</p>
+      <p>We kept the same materials, because they are still reliable for this use today, and a similar layout to the ISS. The "zenith" wing is the source of all the station's energy and its main power storage.</p>
+      <h3>Finding what to improve</h3>
+      <p>The solar panels, even the newer installments, turned out to be very flawed. We found the IMM Roll-Out Concepts, which are lighter, flexible, more efficient and potentially cost less.</p>
+      <p>We worked out the orbital period and sun coverage of the orbit, then compared the energy produced by IMM Roll-Out Concepts against the ISS's original Legacy panels and its newer iROSA panels.</p>
+    </div>
+    <div class="cards">
+      <div class="card" style="--c:var(--leg)"><i></i><h3>Legacy arrays</h3><p>The ISS's original solar panels.</p></div>
+      <div class="card" style="--c:var(--iro)"><i></i><h3>iROSA</h3><p>The ISS's newer roll-out solar arrays, installed on spacewalks in 2021 and 2023.</p></div>
+      <div class="card" style="--c:var(--imm)"><i></i><h3>IMM Roll-Out Concepts</h3><p>Roll-out wings using Rocket Lab's high-efficiency IMM space solar cells. Lighter, flexible and potentially cheaper.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.methods{background:var(--bg2);border-block:1px solid var(--line)}
+.vars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:34px}
+.vars div{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.vars h3{font-size:19px;color:var(--mute);font-weight:500}
+.vars p,.vars ul{margin:0}
+.vars ul{padding-left:18px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,4vw,56px)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+ol.steps li::before{content:counter(s);font:700 22px "Saira Semi Condensed",sans-serif;width:44px;height:44px;border-radius:50%;border:2px solid var(--imm);display:grid;place-items:center}
+@media(max-width:900px){.vars{grid-template-columns:repeat(2,minmax(0,1fr))}.mgrid{grid-template-columns:1fr}}
+@media(max-width:480px){.vars{grid-template-columns:1fr}}
+</style>
+<section class="band methods" id="methods"><div class="wrap">
+  <h2>Methods: one change, everything else held steady</h2>
+  <div class="vars">
+    <div><h3>Independent variable</h3><p>The solar panels, to see if changing them makes a real difference.</p></div>
+    <div><h3>Dependent variables</h3><p>Mass, time and surface area. The kilograms and square meters needed depend on the panel.</p></div>
+    <div><h3>Constants</h3><ul><li>The energy every panel must make</li><li>The same orbit and orbital period</li><li>The same station</li></ul></div>
+    <div><h3>Control</h3><p>None.</p></div>
+  </div>
+  <div class="mgrid">
+    <div><h3>Materials</h3><p>This was a research and calculation project, so there were no physical materials. We used Desmos and Google Sheets to graph and map our results.</p></div>
+    <div><h3>Procedure</h3>
+      <ol class="steps">
+        <li><span>Research the mass, energy output and required square meters of material for each solar panel.</span></li>
+        <li><span>Graph each panel's required square meters to make a certain amount of energy.</span></li>
+        <li><span>Find which panel has the highest slope and reaches the required energy with the fewest square meters, and graph mass against area the same way.</span></li>
+        <li><span>Choose the panel with the highest slope on the power graph and the lowest slope on the mass graph.</span></li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.tbl{overflow-x:auto;margin-bottom:34px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--mute);font-weight:500;font-size:14px}
+td i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;background:var(--c)}
+tr.win td{background:color-mix(in srgb,var(--imm) 12%,transparent);font-weight:600}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.chart{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.chart h3{font-size:20px}
+.chart p{color:var(--mute);font-size:14px;margin:0 0 6px}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+svg text{font:13px "IBM Plex Sans",sans-serif;fill:var(--mute)}
+svg text.lab{font-weight:600;paint-order:stroke;stroke:var(--bg2);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:#050817;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.45;opacity:0;transition:opacity .12s;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:6px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+.big div{border-top:3px solid var(--imm);padding-top:12px}
+.big b{font:800 clamp(40px,5vw,60px)/1 "Saira Semi Condensed",sans-serif;color:var(--immh)}
+.big p{margin:8px 0 0;color:var(--mute)}
+@media(max-width:820px){.charts{grid-template-columns:1fr}}
+@media(max-width:600px){.big{grid-template-columns:1fr}table{font-size:13px}th,td{padding:8px 6px}}
+</style>
+<section class="band" id="results"><div class="wrap">
+  <h2>Results: IMM panels make the most power with the least area and mass</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Solar panel</th><th>kW per m²</th><th>kg per m²</th><th>Area for 100 kW</th><th>Mass for 100 kW</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <div class="charts">
+    <div class="chart"><h3>Power vs. area</h3><p>Steeper line = more kilowatts from each square meter. Hover or tap for values.</p><div class="fig" id="f1"></div><div class="legend" id="lg1"></div></div>
+    <div class="chart"><h3>Mass vs. area</h3><p>Flatter line = fewer kilograms for each square meter. Hover or tap for values.</p><div class="fig" id="f2"></div><div class="legend" id="lg2"></div></div>
+  </div>
+  <div class="big">
+    <div><b>4.7×</b><p>more power per square meter from IMM than from the Legacy panels</p></div>
+    <div><b>2.8×</b><p>lighter per square meter than the Legacy panels</p></div>
+    <div><b>3×</b><p>lighter per square meter than the iROSA panels</p></div>
+  </div>
+</div></section>
+
+<style>
+.concl{background:var(--bg2);border-block:1px solid var(--line)}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.verdict{font:700 clamp(24px,3vw,32px)/1.2 "Saira Semi Condensed",sans-serif;color:var(--immh);margin-bottom:14px}
+@media(max-width:800px){.cgrid{grid-template-columns:1fr}}
+</style>
+<section class="band concl" id="conclusion"><div class="wrap">
+  <div class="cgrid">
+    <div>
+      <h2>Analysis</h2>
+      <p>Overall, IMMs are the best solar panels. For kilowatts per square meter, IMM is nearly 5 times as efficient as the Legacy panels and slightly better than the iROSAs. For kilograms per square meter, IMM is 2.8 times lighter than the Legacy panels and 3 times lighter than the iROSAs.</p>
+      <p>That makes IMM the top pick for making the station as efficient as possible. Because this project was based on research and calculations, we could not run multiple trials.</p>
+    </div>
+    <div>
+      <h2>Conclusion</h2>
+      <p class="verdict">Our hypothesis was correct: LAMBDA can be more power-efficient than the ISS.</p>
+      <p>We found the panels with the highest power-to-area ratio and the lowest mass-to-area ratio by comparing the slopes of those ratios, using official documents from trusted organizations like NASA.</p>
+      <h3>Next time</h3>
+      <p>We could build parts of the project with real materials instead of relying only on calculations and documents.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.bib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px;padding:0;margin:0;list-style:none}
+.bib li{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.bib a{overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+@media(max-width:800px){.bib{grid-template-columns:1fr}}
+</style>
+<section class="band" id="sources"><div class="wrap">
+  <h2>Sources</h2>
+  <ul class="bib">
+    <li>Bay, P. (n.d.). <em>Payloads photovoltaic array assembly (PVAA)</em>. Retrieved November 19, 2026. <a href="https://wikiarchives.space/upload/2024/04/03/20240403115450-c756ad97.pdf">wikiarchives.space</a></li>
+    <li><em>Highest efficiency space solar cell in production</em> (IMM-α data sheet). Retrieved November 19, 2026. <a href="https://rocketlabcorp.com/assets/Uploads/RL-SolAero-Data-Sheet-IMM-Alpha.pdf">rocketlabcorp.com</a></li>
+    <li>NASA. (2023, June 15). <em>NASA spacewalkers finish installing roll-out solar array</em>. <a href="https://www.nasa.gov/blogs/spacestation/2023/06/15/nasa-spacewalkers-finish-installing-roll-out-solar-array/">nasa.gov</a></li>
+    <li>NASA. (2015, April 14). <em>Solar arrays on the International Space Station</em>. <a href="https://www.nasa.gov/image-article/solar-arrays-international-space-station-2/">nasa.gov</a></li>
+    <li>NASA Earth Observatory. (2009, January 14). <em>Climate and Earth's energy budget</em>. NASA Science. <a href="https://science.nasa.gov/earth/earth-observatory/climate-and-earths-energy-budget/">science.nasa.gov</a></li>
+    <li>Rocket Lab USA, Inc. (2022, March 8). <em>Rocket Lab begins qualification of highest performing space solar cell technology</em>. <a href="https://rocketlabcorp.com/updates/rocket-lab-begins-qualification-of-highest-performing-space-solar-cell-technology/">rocketlabcorp.com</a></li>
+    <li>Redwire. (n.d.). <em>Roll-Out Solar Array specification flysheet</em>. Retrieved November 19, 2026. <a href="https://rdw.com/wp-content/uploads/2023/06/redwire-roll-out-solar-array-flysheet.pdf">rdw.com</a></li>
+    <li>NASA. (2021, June 25). <em>Second of the new solar arrays successfully deployed</em>. <a href="https://www.nasa.gov/blogs/spacestation/2021/06/25/second-of-the-new-solar-arrays-successfully-deployed/">nasa.gov</a></li>
+  </ul>
+</div></section>
+</div>
+
+<div id="v-model" hidden>
+<style>
+.mhero{background:radial-gradient(90% 80% at 0% 0%,#24306b 0%,transparent 60%),linear-gradient(180deg,#0e1533,var(--bg))}
+.mt{font-size:clamp(38px,5.5vw,60px);font-weight:800;margin-bottom:12px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch;margin-bottom:26px}
+.mg{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.viewer{display:flex;flex-direction:column;gap:12px}
+.f3{position:relative;flex:1;min-height:500px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:radial-gradient(120% 80% at 50% 120%,#1b3a7a 0%,#0a0f24 55%,#05070f 100%)}
+.f3 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.f3 canvas:active{cursor:grabbing}
+.lb{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font-size:13px;font-weight:600;background:rgba(5,8,23,.82);border:1px solid var(--line);color:var(--ink);padding:3px 9px;border-radius:14px;white-space:nowrap;cursor:pointer;pointer-events:auto}
+.lb::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;background:var(--mute)}
+.lb.on{background:var(--imm);color:#04170e;border-color:var(--imm)}
+.hint{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--mute);pointer-events:none}
+.m3msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:24px;padding:3px;background:var(--bg2)}
+.seg button,.btn{font:600 15px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 16px;border-radius:20px;border:0;background:transparent;color:var(--mute);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--c);color:#fff}
+.btn{border:1px solid var(--line);background:var(--bg2);color:var(--ink);min-width:44px;min-height:44px}
+.btn:hover,.seg button:hover{color:var(--ink)}
+.btn:focus-visible,.seg button:focus-visible,.parts button:focus-visible,.lb:focus-visible{outline:2px solid var(--immh);outline-offset:2px}
+.parts{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px}
+.ro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.ro b{display:block;font:700 clamp(22px,2.2vw,28px)/1.1 "Saira Semi Condensed",sans-serif}
+.ro span{font-size:13px;color:var(--mute)}
+.parts ol{list-style:none;margin:0;padding:0}
+.parts li button{all:unset;box-sizing:border-box;display:block;width:100%;padding:12px 10px;border-radius:10px;cursor:pointer}
+.parts li button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.parts li button[aria-pressed=true]{background:color-mix(in srgb,var(--imm) 18%,transparent)}
+.parts li b{font:700 18px "Saira Semi Condensed",sans-serif;display:block}
+.parts li span{font-size:14.5px;color:var(--mute);line-height:1.45;display:block}
+.parts .note{margin:10px 0 0}
+@media(max-width:900px){.mg{grid-template-columns:1fr}.f3{min-height:420px}}
+@media(max-width:600px){.f3{min-height:340px}}
+</style>
+<section class="band mhero" id="model-top"><div class="wrap">
+  <h1 class="mt">The LAMBDA station</h1>
+  <p class="lead">An ISS-style layout using the same reliable materials, with one big change: all the power comes from a zenith wing carrying IMM roll-out solar arrays.</p>
+  <div class="mg">
+    <div class="viewer">
+      <div class="f3" id="m3"><canvas aria-label="3D model of the LAMBDA space station. Drag to turn it."></canvas><div id="labs"></div><p class="hint">Drag to turn the station</p><p class="m3msg" id="m3msg" hidden>The 3D model couldn't start in this browser. Try opening the page in Chrome, Edge or Safari.</p></div>
+      <div class="vbar">
+        <div class="seg" role="group" aria-label="Solar panels on the model"><button id="b-imm" aria-pressed="true" style="--c:var(--imm)">IMM roll-out arrays</button><button id="b-leg" aria-pressed="false" style="--c:var(--leg)">Swap in Legacy panels</button></div>
+        <button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="rst">Reset view</button>
+      </div>
+    </div>
+    <aside class="parts">
+      <div class="ro"><div><b class="num" id="ra">526 m²</b><span>array area</span></div><div><b class="num" id="rmass">505 kg</b><span>array mass</span></div><div><b class="num">100 kW</b><span>power made</span></div></div>
+      <ol id="plist"></ol>
+      <p class="note">This is a simplified model based on our paper. The module shapes are only illustrations, but the solar wings are drawn to scale for 100 kW.</p>
+    </aside>
+  </div>
+</div></section>
+
+<style>
+.osec{background:var(--bg2);border-block:1px solid var(--line)}
+.og{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+.ofig{position:relative;min-height:480px;border:1px solid var(--line);border-radius:14px;background:#060917;overflow:hidden}
+.ofig svg{position:absolute;inset:0;width:100%;height:100%}
+.ofig svg text{font:13px "IBM Plex Sans",sans-serif;fill:var(--mute)}
+.octl{display:flex;flex-direction:column;gap:16px}
+.pill{align-self:flex-start;font-weight:600;padding:8px 14px;border-radius:22px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid var(--c);color:var(--ink)}
+.sl label{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:15px}
+.sl label b{color:var(--ink);font-size:17px}
+.sl input{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.rd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rd div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.rd b{display:block;font:700 24px/1.15 "Saira Semi Condensed",sans-serif}
+.rd span{font-size:13px;color:var(--mute)}
+.pw{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.pw i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c)}
+@media(max-width:900px){.og{grid-template-columns:1fr}.ofig{min-height:400px}}
+@media(max-width:600px){.ofig{min-height:360px}}
+</style>
+<section class="band osec" id="orbit"><div class="wrap">
+  <h2>How LAMBDA stays in orbit</h2>
+  <p>LAMBDA flies the same orbit as the ISS, which was one of our constants. The station isn't floating. It is always falling toward Earth, but it moves sideways so fast that Earth's surface curves away beneath it, so it never hits the ground. Change the height or speed below to see what happens.</p>
+  <div class="og">
+    <div class="ofig" id="osim"><svg role="img" aria-label="Orbit simulator showing Earth, its shadow and the station's path"></svg></div>
+    <div class="octl">
+      <span class="pill" id="ost" style="--c:var(--imm)">Stable orbit</span>
+      <div class="sl"><label for="alt">Height above Earth <b class="num" id="alto">415 km</b></label><input id="alt" type="range" min="200" max="1000" step="5" value="415"></div>
+      <div class="sl"><label for="spd">Sideways speed <b class="num" id="spdo">7.66 km/s</b></label><input id="spd" type="range" min="5.5" max="11.5" step="0.01" value="7.66"></div>
+      <div class="btns"><button class="btn" id="olock">Use orbit speed</button><button class="btn" id="oplay">Pause</button></div>
+      <div class="rd">
+        <div><b class="num" id="o-vc"></b><span>speed needed to orbit</span></div>
+        <div><b class="num" id="o-t"></b><span>time for one orbit</span></div>
+        <div><b class="num" id="o-n"></b><span>orbits per day</span></div>
+        <div><b class="num" id="o-s"></b><span>sunlight / shadow per orbit</span></div>
+      </div>
+      <div class="pw" id="opw" style="--c:var(--imm)"><i></i><span></span></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.why div{border:1px solid var(--line);border-radius:12px;padding:14px 16px 18px;background:var(--bg2)}
+.why svg{width:100%;height:auto;display:block;margin-bottom:8px}
+.why h3{font-size:20px}
+.why p{margin:0;color:var(--mute);font-size:15px}
+.math{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+.math div{border-top:2px solid var(--line);padding-top:14px}
+.math code{display:block;font:600 19px "Saira Semi Condensed",sans-serif;color:var(--immh);margin-bottom:8px}
+.math p{font-size:15px;color:var(--mute);margin:0}
+@media(max-width:1000px){.why{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.math{grid-template-columns:1fr}}
+@media(max-width:520px){.why{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Why it doesn't fall down</h2>
+  <div class="why">
+    <div><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M-10 110 Q100 55 210 110Z" fill="#1d4f9c"/><circle cx="100" cy="28" r="7" fill="#eef1fb"/><path d="M100 40 V70" stroke="#f2555a" stroke-width="3"/><path d="M93 64 L100 74 L107 64" fill="none" stroke="#f2555a" stroke-width="3"/></svg><h3>Gravity pulls it down</h3><p>Earth's gravity is still strong at 415 km. It pulls the station toward the center of Earth all the time.</p></div>
+    <div><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M-10 110 Q100 55 210 110Z" fill="#1d4f9c"/><circle cx="70" cy="28" r="7" fill="#eef1fb"/><path d="M82 28 H140" stroke="#4c8dff" stroke-width="3"/><path d="M133 21 L143 28 L133 35" fill="none" stroke="#4c8dff" stroke-width="3"/></svg><h3>It flies sideways fast</h3><p>It moves at about 7.66 km/s, which is roughly 27,600 km/h, parallel to the ground.</p></div>
+    <div><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M-10 110 Q100 55 210 110Z" fill="#1d4f9c"/><path d="M10 88 Q100 8 190 88" fill="none" stroke="#22ad74" stroke-width="3" stroke-dasharray="6 5"/><circle cx="100" cy="48" r="7" fill="#eef1fb"/></svg><h3>It keeps missing Earth</h3><p>As it falls, the ground curves away just as fast. Falling plus moving sideways adds up to a circle around Earth.</p></div>
+    <div><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M-10 110 Q100 55 210 110Z" fill="#1d4f9c"/><path d="M20 70 Q100 20 180 70" fill="none" stroke="#a6b0d2" stroke-width="2" stroke-dasharray="4 5"/><path d="M20 58 Q100 8 180 58" fill="none" stroke="#22ad74" stroke-width="3"/><circle cx="100" cy="33" r="7" fill="#eef1fb"/><path d="M88 33 H70" stroke="#f2555a" stroke-width="4"/></svg><h3>Boosts fix the drag</h3><p>A trace of air at that height slowly drags the station lower. Engines fire now and then to reboost it.</p></div>
+  </div>
+  <div class="math" id="omath"></div>
+  <p class="note" style="margin-top:18px">Orbit facts: NASA, <a href="https://eol.jsc.nasa.gov/Tools/orbitTutorial.htm">Space Station Orbit Tutorial</a>. Sunlight and shadow times assume the orbit faces the Sun edge-on, which is when the shadow is longest.</p>
+</div></section>
+</div>
+
+<footer class="band" style="padding-block:24px"><div class="wrap"><span>Project: LAMBDA · Kim, Kong &amp; Tomar</span><span>Riverwatch Middle School Science Fair · December 8, 2026</span></div></footer>
+
+<script src="./three.min.js"></script>
+<script>
+{
+const P=[
+  {id:'leg',name:'Legacy',sub:'Original ISS arrays',kw:0.0408,kg:2.68,c:'var(--leg)'},
+  {id:'iro',name:'iROSA',sub:'Newer ISS roll-out arrays',kw:0.1831,kg:2.9,c:'var(--iro)'},
+  {id:'imm',name:'IMM Concepts',sub:'Our pick for LAMBDA',kw:0.19,kg:0.96,c:'var(--imm)'}
+];
+const f0=n=>Math.round(n).toLocaleString('en-US');
+const rows=document.getElementById('rows'),kw=document.getElementById('kw'),kwo=document.getElementById('kwo'),save=document.getElementById('save');
+const MAXA=300/P[0].kw;
+rows.innerHTML=P.map(p=>`<div class="row"><div class="nm"><i style="background:${p.c}"></i><div>${p.name}${p.id==='imm'?'<span class="best">Best</span>':''}<em>${p.sub}</em></div></div><div class="lane"><span class="mast"></span><div class="wing" id="w-${p.id}" style="--c:${p.c}"></div></div><div class="fig2"><b class="num" id="a-${p.id}"></b><span class="num" id="m-${p.id}"></span></div></div>`).join('');
+const upd=()=>{
+  const k=+kw.value;
+  kwo.textContent=k+' kW';
+  kw.style.setProperty('--p',((k-10)/290*100)+'%');
+  P.forEach(p=>{
+    const a=k/p.kw,m=a*p.kg;
+    document.getElementById('w-'+p.id).style.width=(Math.sqrt(a/MAXA)*100)+'%';
+    document.getElementById('a-'+p.id).textContent=f0(a)+' m²';
+    document.getElementById('m-'+p.id).textContent=f0(m)+' kg';
+  });
+  const ml=k/P[0].kw*P[0].kg,mi=k/P[2].kw*P[2].kg;
+  save.innerHTML=`At ${k} kW, IMM wings save <b class="num">${f0(ml-mi)} kg</b> and <b class="num">${f0(k/P[0].kw-k/P[2].kw)} m²</b> compared with the Legacy arrays.`;
+};
+kw.addEventListener('input',upd);upd();
+
+document.getElementById('tb').innerHTML=P.map(p=>`<tr class="${p.id==='imm'?'win':''}"><td><i style="--c:${p.c}"></i>${p.name}</td><td class="num">${p.kw}</td><td class="num">${p.kg.toFixed(2)}</td><td class="num">${f0(100/p.kw)} m²</td><td class="num">${f0(100/p.kw*p.kg)} kg</td></tr>`).join('');
+
+const legend=id=>{document.getElementById(id).innerHTML=P.map(p=>`<span style="--c:${p.c}">${p.name}</span>`).join('')};
+legend('lg1');legend('lg2');
+
+function chart(boxId,key,xmax,xu,yu,dec){
+  const box=document.getElementById(boxId);
+  box.innerHTML='<svg role="img"></svg><div class="tip"></div>';
+  const s=box.querySelector('svg'),tip=box.querySelector('.tip');
+  const ymaxRaw=Math.max(...P.map(p=>p[key]))*xmax;
+  const draw=()=>{
+    const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+    const narrow=W<420,m={l:44,r:narrow?44:96,t:14,b:42};
+    const step=niceStep(ymaxRaw/4),ymax=Math.ceil(ymaxRaw/step)*step;
+    const X=v=>m.l+v/xmax*(W-m.l-m.r),Y=v=>H-m.b-v/ymax*(H-m.t-m.b);
+    let g='';
+    for(let v=0;v<=ymax+1e-9;v+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(2)}</text>`;
+    const xs=niceStep(xmax/(narrow?3:5));
+    for(let v=0;v<=xmax+1e-9;v+=xs)g+=`<text x="${X(v)}" y="${H-m.b+20}" text-anchor="middle">${+v.toFixed(2)}</text>`;
+    g+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle">Area (m²)</text><text x="${m.l-8}" y="${m.t-2}" text-anchor="end"></text>`;
+    let ends=P.map(p=>({p,y:Y(p[key]*xmax)})).sort((a,b)=>a.y-b.y);
+    for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<18)ends[i].y=ends[i-1].y+18;
+    P.forEach(p=>{g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(xmax)}" y2="${Y(p[key]*xmax)}" stroke="${p.c}" stroke-width="2.5" stroke-linecap="round"/>`});
+    ends.forEach(e=>{g+=`<text class="lab" x="${X(xmax)+8}" y="${e.y+4}" style="fill:var(--ink)">${narrow?e.p.name.split(' ')[0].slice(0,4):e.p.name.split(' ')[0]}</text>`});
+    g+=`<text x="${m.l+4}" y="${m.t+12}">${yu}</text><g id="hv"></g><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/>`;
+    s.innerHTML=g;
+    s.setAttribute('aria-label',(key==='kw'?'Power':'Mass')+' versus area for Legacy, iROSA and IMM panels');
+    const hv=s.querySelector('#hv'),r=s.querySelector('rect');
+    const move=ev=>{
+      const bb=s.getBoundingClientRect(),px=Math.min(Math.max(ev.clientX-bb.left,m.l),W-m.r),xv=(px-m.l)/(W-m.l-m.r)*xmax;
+      hv.innerHTML=`<line x1="${px}" x2="${px}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-dasharray="3 3"/>`+P.map(p=>`<circle cx="${px}" cy="${Y(p[key]*xv)}" r="5" fill="${p.c}" stroke="var(--bg2)" stroke-width="2"/>`).join('');
+      tip.innerHTML=`<b>${xv.toFixed(dec)} ${xu}</b><br>`+[...P].sort((a,b)=>b[key]-a[key]).map(p=>`${p.name}: ${(p[key]*xv).toFixed(dec)} ${key==='kw'?'kW':'kg'}`).join('<br>');
+      tip.style.opacity=1;
+      const tw=tip.offsetWidth;tip.style.left=(px+12+tw>W?px-12-tw:px+12)+'px';tip.style.top=(m.t+6)+'px';
+    };
+    r.addEventListener('pointermove',move);r.addEventListener('pointerdown',move);
+    r.addEventListener('pointerleave',()=>{hv.innerHTML='';tip.style.opacity=0});
+  };
+  const ro=new ResizeObserver(draw);ro.observe(s);
+}
+function niceStep(v){const e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e}
+chart('f1','kw',260,'m²','kilowatts',1);
+chart('f2','kg',6,'m²','kilograms',2);
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+let modelOn=false;
+
+/* ---------- 3D station ---------- */
+const PARTS=[
+  {id:'wing',name:'Zenith power wing',txt:'A truss on the side of the station facing away from Earth. It carries all of LAMBDA’s solar arrays and its main power storage.'},
+  {id:'arr',name:'IMM roll-out solar arrays',txt:'4 wings, each 6 m × 21.9 m, for 526 m² in total. Together they make 100 kW and weigh about 505 kg.'},
+  {id:'bat',name:'Power storage',txt:'Batteries on the zenith wing. They charge in sunlight and run the station while it passes through Earth’s shadow.'},
+  {id:'mod',name:'Crew & lab modules',txt:'Pressurized modules laid out like the ISS and built from the same proven materials.'}
+];
+const WD={imm:{L:21.9,W:6,area:'526 m²',mass:'505 kg',txt:'4 wings, each 6 m × 21.9 m, for 526 m² in total. Together they make 100 kW and weigh about 505 kg.'},
+          leg:{L:51.06,W:12,area:'2,451 m²',mass:'6,569 kg',txt:'Legacy panels would need 4 wings of 12 m × 51 m (2,451 m²) and about 6,569 kg to make the same 100 kW.'}};
+let M=null,sel=null,mode='imm';
+$('plist').innerHTML=PARTS.map(p=>`<li><button id="pb-${p.id}" aria-pressed="false"><b>${p.name}</b><span id="pt-${p.id}">${p.txt}</span></button></li>`).join('');
+$('labs').innerHTML=PARTS.map(p=>`<button class="lb" id="lb-${p.id}" tabindex="-1">${p.id==='arr'?'Solar arrays':p.name}</button>`).join('');
+const pick=id=>{sel=sel===id?null:id;PARTS.forEach(p=>{const on=p.id===sel;$('pb-'+p.id).setAttribute('aria-pressed',on);$('lb-'+p.id).classList.toggle('on',on)});if(M)M.hl()};
+PARTS.forEach(p=>{$('pb-'+p.id).onclick=()=>pick(p.id);$('lb-'+p.id).onclick=()=>pick(p.id)});
+const setMode=m=>{mode=m;$('b-imm').setAttribute('aria-pressed',m==='imm');$('b-leg').setAttribute('aria-pressed',m==='leg');$('ra').textContent=WD[m].area;$('rmass').textContent=WD[m].mass;$('pt-arr').textContent=WD[m].txt;if(M)M.mode(m)};
+$('b-imm').onclick=()=>setMode('imm');$('b-leg').onclick=()=>setMode('leg');
+
+function initModel(){
+  if(M)return;
+  const T=window.THREE,box=$('m3'),cv=box.querySelector('canvas');
+  let R;
+  try{if(!T)throw 0;R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){$('m3msg').hidden=false;$('labs').hidden=true;return}
+  R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const S=new T.Scene(),C=new T.PerspectiveCamera(38,1,0.5,4000);
+  S.add(new T.HemisphereLight(0xc4d2ff,0x1a2040,0.75));
+  const sun=new T.DirectionalLight(0xffffff,1.15);sun.position.set(-60,90,50);S.add(sun);
+  const st=new T.Group();S.add(st);
+  const G={},mats={};
+  PARTS.forEach(p=>{G[p.id]=new T.Group();st.add(G[p.id]);mats[p.id]=[]});
+  const mk=(part,c,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,metalness:.35,roughness:.55},o||{}));mats[part].push(m);return m};
+  const add=(part,geo,mat,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);G[part].add(m);return m};
+  const cx=(l,r)=>new T.CylinderGeometry(r,r,l,32).rotateZ(Math.PI/2),cz=(l,r)=>new T.CylinderGeometry(r,r,l,32).rotateX(Math.PI/2);
+  const mw=mk('mod',0xe3e6ee),mg=mk('mod',0xc3c9d8),mr=mk('mod',0x9aa3b8);
+  add('mod',cx(12,2.0),mg,-19,0,0);add('mod',cx(1.6,1.2),mr,-12.3,0,0);add('mod',cx(9.5,2.2),mw,-7.25,0,0);
+  add('mod',cx(5,2.4),mw,0,0,0);add('mod',cx(9.5,2.2),mw,7.25,0,0);add('mod',cx(4.5,2.3),mg,14.25,0,0);add('mod',cx(2.5,1.1),mr,17.75,0,0);
+  add('mod',cz(7,2.0),mg,0,0,6);add('mod',cz(7,2.0),mg,0,0,-6);
+  [-19,-7.25,7.25].forEach(x=>{add('mod',new T.TorusGeometry(2.25,.14,8,40).rotateY(Math.PI/2),mr,x-3,0,0);add('mod',new T.TorusGeometry(2.25,.14,8,40).rotateY(Math.PI/2),mr,x+3,0,0)});
+  const mt=mk('wing',0xaab2c6,{metalness:.5});
+  add('wing',new T.BoxGeometry(1.4,10.8,1.4),mt,0,7.6,0);add('wing',new T.BoxGeometry(2.2,2.2,46),mt,0,14,0);
+  for(let z=-22;z<=22;z+=2.2)add('wing',new T.BoxGeometry(2.5,.25,.25),mk('wing',0x7c849a),0,15.15,z);
+  const mb=mk('bat',0x59627e,{metalness:.2,roughness:.7});
+  [-10,-4.5,4.5,10].forEach(z=>add('bat',new T.BoxGeometry(3,1.6,4),mb,0,15.9,z));
+  const ami=mk('arr',0x1f9a66,{side:T.DoubleSide,metalness:.2,roughness:.5,emissive:0x072a1b}),aml=mk('arr',0xc04a42,{side:T.DoubleSide,metalness:.2,roughness:.5,emissive:0x2a0c0a}),mro=mk('arr',0xd8b45a,{metalness:.6,roughness:.35});
+  [ami,aml].forEach(m=>{m.userData.e=m.emissive.getHex()});
+  const grid=(nx,nz)=>{const a=[];for(let i=0;i<=nx;i++){const x=i/nx-.5;a.push(x,.03,-.5,x,.03,.5,x,-.03,-.5,x,-.03,.5)}for(let j=0;j<=nz;j++){const z=j/nz-.5;a.push(-.5,.03,z,.5,.03,z,-.5,-.03,z,.5,-.03,z)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));return g};
+  const gi=grid(10,3),gl=grid(23,5),lm=new T.LineBasicMaterial({color:0xd6e6ff,transparent:true,opacity:.4});
+  const wings=[];
+  [-1,1].forEach(s=>[-1,1].forEach(d=>{const w=add('arr',new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),ami);const ln=new T.LineSegments(gi,lm);w.add(ln);const r=add('arr',cz(1,.38),mro);const y=add('arr',new T.BoxGeometry(2,.3,.3),mt);wings.push({w,ln,r,y,s,d})}));
+  mats.wing.push(mt);
+  const cur={L:WD.imm.L,W:WD.imm.W};
+  const place=()=>wings.forEach(o=>{o.w.scale.set(cur.L,1,cur.W);o.w.position.set(o.d*(2+cur.L/2),14,o.s*(23+cur.W/2));o.r.scale.set(1,1,cur.W);o.r.position.set(o.d*(2+cur.L),14,o.s*(23+cur.W/2));o.y.position.set(o.d*1.2,14,o.s*(23+cur.W/2))});
+  place();
+  const earth=new T.Mesh(new T.SphereGeometry(420,64,48),new T.MeshStandardMaterial({color:0x2a62b8,roughness:.9}));earth.position.set(0,-500,0);S.add(earth);
+  const atm=new T.Mesh(new T.SphereGeometry(432,64,48),new T.MeshBasicMaterial({color:0x6fb0ff,transparent:true,opacity:.18,side:T.BackSide}));atm.position.copy(earth.position);S.add(atm);
+  {let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const a=[];for(let i=0;i<700;i++){const u=rnd()*2-1,t=rnd()*Math.PI*2,q=Math.sqrt(1-u*u);a.push(1800*q*Math.cos(t),1800*u,1800*q*Math.sin(t))}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));S.add(new T.Points(g,new T.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:.75})))}
+  const cam={yaw:.8,pitch:.3,zoom:1},tgt=new T.Vector3(0,7,0);
+  let dist=95,distT=95,idle=0,drag=null;
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:e.pointerType};cv.setPointerCapture(e.pointerId);idle=0});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;cam.yaw-=(e.clientX-drag.x)*.008;if(drag.t==='mouse')cam.pitch=Math.min(1.25,Math.max(-.15,cam.pitch+(e.clientY-drag.y)*.006));drag.x=e.clientX;drag.y=e.clientY;idle=0});
+  const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  $('zin').onclick=()=>{cam.zoom=Math.max(.45,cam.zoom/1.2);idle=0};$('zout').onclick=()=>{cam.zoom=Math.min(1.8,cam.zoom*1.2);idle=0};
+  $('rst').onclick=()=>{cam.yaw=.8;cam.pitch=.3;cam.zoom=1;idle=0};
+  const anchors={wing:()=>new T.Vector3(0,15.2,-20),arr:()=>new T.Vector3(2+cur.L*.6,14.3,23+cur.W/2),bat:()=>new T.Vector3(0,16.8,10),mod:()=>new T.Vector3(-17,2.1,0)};
+  const v=new T.Vector3();
+  const size=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix()};
+  const ro3=new ResizeObserver(size);ro3.observe(box);size();
+  let last=performance.now();
+  const tick=now=>{
+    requestAnimationFrame(tick);
+    if(!modelOn)return;
+    const dt=Math.min(.05,(now-last)/1000);last=now;idle+=dt;
+    if(!RM&&!drag&&idle>3)cam.yaw+=dt*.12;
+    const goal=WD[mode];cur.L+=(goal.L-cur.L)*Math.min(1,dt*4);cur.W+=(goal.W-cur.W)*Math.min(1,dt*4);place();
+    distT=(mode==='leg'?150:95)*cam.zoom*(C.aspect<1?1.45:1);dist+=(distT-dist)*Math.min(1,dt*4);
+    C.position.set(tgt.x+dist*Math.cos(cam.pitch)*Math.sin(cam.yaw),tgt.y+dist*Math.sin(cam.pitch),tgt.z+dist*Math.cos(cam.pitch)*Math.cos(cam.yaw));C.lookAt(tgt);
+    R.render(S,C);
+    const W=box.clientWidth,H=box.clientHeight;
+    const L=PARTS.map(p=>{v.copy(anchors[p.id]()).project(C);const el=$('lb-'+p.id),w=el.offsetWidth;return{el,w,x:Math.min(W-w/2-6,Math.max(w/2+6,(v.x+1)/2*W)),y:Math.min(H-8,Math.max(34,(1-v.y)/2*H-10))}}).sort((a,b)=>a.y-b.y);
+    for(let i=1;i<L.length;i++)for(let j=0;j<i;j++)if(Math.abs(L[i].x-L[j].x)<(L[i].w+L[j].w)/2+6&&L[i].y-L[j].y<30)L[i].y=L[j].y+30;
+    L.forEach(o=>{o.el.style.transform=`translate(${o.x}px,${Math.min(H-8,o.y)}px) translate(-50%,-100%)`});
+  };
+  requestAnimationFrame(tick);
+  M={
+    hl:()=>PARTS.forEach(p=>mats[p.id].forEach(m=>{const on=p.id===sel;m.emissive.setHex(on?0x1f8a5e:(m.userData.e||0));m.emissiveIntensity=on?.55:1})),
+    mode:m=>{wings.forEach(o=>{o.w.material=m==='imm'?ami:aml;o.ln.geometry=m==='imm'?gi:gl;o.r.visible=m==='imm'})}
+  };
+  M.hl();
+}
+
+/* ---------- orbit simulator ---------- */
+const GM=398600.4418,RE=6371,vc=h=>Math.sqrt(GM/(RE+h));
+const O={h:415,v:vc(415),lock:true,play:!RM,P:[],SH:[],kind:'circ',T:0,sh:0,t:0,wait:0,dirty:true};
+const osvg=$('osim').querySelector('svg');
+const f1=n=>n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+function simulate(){
+  const r0=RE+O.h,E=O.v*O.v/2-GM/r0,hm=r0*O.v;
+  let kind,T=null;
+  if(E>=0)kind='esc';else{const a=-GM/(2*E),e=Math.sqrt(Math.max(0,1+2*E*hm*hm/(GM*GM))),rp=a*(1-e);T=2*Math.PI*Math.sqrt(a**3/GM);kind=rp<RE?'crash':rp<RE+100?'skim':Math.abs(O.v-vc(O.h))<.03?'circ':'ell'}
+  let x=0,y=r0,vx=O.v,vy=0,ax=0,ay=0,t=0,sh=0;const dt=4,P=[],SH=[],tmax=T||6*3600;
+  const acc=()=>{const r=Math.hypot(x,y),k=-GM/(r*r*r);ax=k*x;ay=k*y};acc();
+  while(t<tmax){const s=x>0&&Math.abs(y)<RE;P.push([x,y]);SH.push(s);if(s)sh+=dt;
+    vx+=ax*dt/2;vy+=ay*dt/2;x+=vx*dt;y+=vy*dt;acc();vx+=ax*dt/2;vy+=ay*dt/2;t+=dt;
+    const r=Math.hypot(x,y);if(r<RE){P.push([x*RE/r,y*RE/r]);SH.push(x>0&&Math.abs(y)<RE);break}if(r>RE*14)break}
+  Object.assign(O,{P,SH,kind,T,sh,t:0,wait:0});
+}
+const ST={circ:['Stable orbit: it falls around Earth forever','var(--imm)'],ell:['Stretched (elliptical) orbit','var(--iro)'],skim:['Dips into the air: drag would pull it down','var(--leg)'],crash:['Too slow: it falls back to Earth','var(--leg)'],esc:['Too fast: it escapes Earth’s gravity','var(--iro)']};
+function oread(){
+  $('alto').textContent=O.h+' km';$('spdo').textContent=O.v.toFixed(2)+' km/s';$('spd').value=O.v.toFixed(2);
+  const [t,c]=ST[O.kind];$('ost').textContent=t;$('ost').style.setProperty('--c',c);
+  $('o-vc').textContent=vc(O.h).toFixed(2)+' km/s';
+  const bound=O.T&&O.kind!=='crash';
+  $('o-t').textContent=bound?f1(O.T/60)+' min':'—';
+  $('o-n').textContent=bound?f1(86400/O.T):'—';
+  $('o-s').textContent=bound?Math.round((O.T-O.sh)/60)+' / '+Math.round(O.sh/60)+' min':'—';
+  $('olock').disabled=O.lock;$('olock').style.opacity=O.lock?.5:1;
+  const r=RE+O.h,v=vc(O.h),Tc=2*Math.PI*r/v,ang=2*Math.asin(RE/r)*180/Math.PI;
+  $('omath').innerHTML=`<div><code>v = √(GM ÷ r)</code><p>GM for Earth is 398,600 km³/s², and r = 6,371 + ${O.h} = ${r.toLocaleString('en-US')} km. So v = √(398,600 ÷ ${r.toLocaleString('en-US')}) = <b>${v.toFixed(2)} km/s</b>, or about ${Math.round(v*3600).toLocaleString('en-US')} km/h.</p></div><div><code>T = 2π × r ÷ v</code><p>One trip around is 2π × ${r.toLocaleString('en-US')} = ${Math.round(2*Math.PI*r).toLocaleString('en-US')} km. Dividing by ${v.toFixed(2)} km/s gives ${Math.round(Tc).toLocaleString('en-US')} s, which is <b>${f1(Tc/60)} minutes</b>, or ${f1(86400/Tc)} orbits a day.</p></div><div><code>shadow = 2 × arcsin(R ÷ r)</code><p>Earth's shadow covers ${f1(ang)}° of the 360° circle, which is <b>${Math.round(ang/3.6)}%</b> of each orbit. That's about ${Math.round(Tc/60*ang/360)} minutes when the batteries power the station.</p></div>`;
+}
+let oge=null;
+function odraw(){
+  const W=osvg.clientWidth,H=osvg.clientHeight;if(!W||!H)return;
+  const cx=W/2,cy=H/2,Rp=Math.min(W,H)*.3,k=Rp/RE,X=x=>cx+x*k,Y=y=>cy-y*k;
+  const c=ST[O.kind][1];
+  let g=`<defs><radialGradient id="eg" cx="35%" cy="40%" r="75%"><stop offset="0" stop-color="#3f86e0"/><stop offset=".6" stop-color="#1d4f9c"/><stop offset="1" stop-color="#0c2452"/></radialGradient></defs>`;
+  for(let i=0;i<5;i++){const y=cy+(i-2)*Rp*.45,x2=Math.max(40,cx-Rp*1.25-14);g+=`<line x1="10" y1="${y}" x2="${x2}" y2="${y}" stroke="#ffd98a" stroke-opacity=".55" stroke-width="2"/><path d="M${x2-8} ${y-5} L${x2} ${y} L${x2-8} ${y+5}" fill="none" stroke="#ffd98a" stroke-opacity=".55" stroke-width="2"/>`}
+  g+=`<text x="12" y="${cy-Rp*.9-14}" style="fill:#ffe3a6">Sunlight</text>`;
+  g+=`<rect x="${cx}" y="${cy-Rp}" width="${W-cx}" height="${2*Rp}" fill="#000" fill-opacity=".45"/><text x="${W-12}" y="${cy-Rp-10}" text-anchor="end">Earth’s shadow</text>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="${Rp+5}" fill="none" stroke="#6fb0ff" stroke-opacity=".25" stroke-width="6"/><circle cx="${cx}" cy="${cy}" r="${Rp}" fill="url(#eg)"/><path d="M${cx} ${cy-Rp} A${Rp} ${Rp} 0 0 1 ${cx} ${cy+Rp}Z" fill="#000" fill-opacity=".45"/><text x="${cx}" y="${cy+5}" text-anchor="middle" style="fill:#dbe6ff;font-weight:600">Earth</text>`;
+  const pts=O.P.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
+  g+=`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  if(O.kind==='crash'){const e=O.P[O.P.length-1];g+=`<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="7" fill="none" stroke="var(--leg)" stroke-width="2.5"/>`}
+  g+=`<g id="sta"><circle r="11" fill="#ffe9a8" fill-opacity=".25"/><rect x="-9" y="-2.5" width="18" height="5" rx="1" fill="#22ad74"/><circle r="3.6" fill="#eef1fb"/></g><text id="stl" class="lab" style="fill:var(--ink);font-weight:600;paint-order:stroke;stroke:#060917;stroke-width:4px">LAMBDA</text>`;
+  g+=`<text x="12" y="${H-12}">Earth and orbit drawn to scale</text>`;
+  osvg.innerHTML=g;oge={X,Y,sta:osvg.querySelector('#sta'),stl:osvg.querySelector('#stl'),W};
+  opos();
+}
+let lastSh=null;
+function opos(){
+  if(!oge||!O.P.length)return;
+  const i=Math.min(O.P.length-1,Math.floor(O.t/4)),p=O.P[i],x=oge.X(p[0]),y=oge.Y(p[1]),sh=O.SH[i];
+  oge.sta.setAttribute('transform',`translate(${x},${y})`);oge.sta.firstChild.setAttribute('fill-opacity',sh?0:.25);
+  oge.stl.setAttribute('x',x+(x>oge.W-80?-14:14));oge.stl.setAttribute('y',y-10);oge.stl.setAttribute('text-anchor',x>oge.W-80?'end':'start');
+  if(O.kind==='crash'||O.kind==='esc'){lastSh=null;const pw=$('opw');pw.style.setProperty('--c',O.kind==='crash'?'var(--leg)':'var(--iro)');pw.lastChild.textContent=O.kind==='crash'?'At this speed the station would fall back to Earth':'At this speed the station would fly off into space';return}
+  if(sh!==lastSh){lastSh=sh;const pw=$('opw');pw.style.setProperty('--c',sh?'#7c849a':'var(--imm)');pw.lastChild.textContent=sh?'In Earth’s shadow: the station runs on zenith-wing batteries':'In sunlight: IMM arrays making 100 kW and charging the batteries'}
+}
+const orun=()=>{O.v=Math.round(O.v*100)/100;simulate();oread();odraw()};
+$('alt').addEventListener('input',e=>{O.h=+e.target.value;if(O.lock)O.v=vc(O.h);orun()});
+$('spd').addEventListener('input',e=>{O.v=+e.target.value;O.lock=Math.abs(O.v-vc(O.h))<.005;orun()});
+$('olock').onclick=()=>{O.lock=true;O.v=vc(O.h);orun()};
+$('oplay').onclick=()=>{O.play=!O.play;$('oplay').textContent=O.play?'Pause':'Play'};
+$('oplay').textContent=O.play?'Pause':'Play';
+const oro=new ResizeObserver(odraw);oro.observe(osvg);
+let ol=performance.now();
+const otick=now=>{requestAnimationFrame(otick);const dt=Math.min(.05,(now-ol)/1000);ol=now;if(!modelOn||!O.play)return;
+  const n=O.P.length*4,rate=2*Math.PI*(RE+O.h)/vc(O.h)/14;
+  if(O.t>=n-4){if(O.kind==='crash'||O.kind==='esc'){O.wait+=dt;if(O.wait>1.2){O.t=0;O.wait=0}}else O.t-=n-4}else O.t+=dt*rate;
+  opos()};
+requestAnimationFrame(otick);
+orun();
+
+/* ---------- screens ---------- */
+const route=()=>{
+  const h=location.hash.slice(1),m=h==='model'||h==='orbit';
+  modelOn=m;$('v-model').hidden=!m;$('v-paper').hidden=m;
+  m?$('navm').setAttribute('aria-current','page'):$('navm').removeAttribute('aria-current');
+  if(m){initModel();odraw();if(h==='model')scrollTo(0,0);else $('orbit').scrollIntoView()}
+  else{const el=h&&document.getElementById(h);el?el.scrollIntoView():scrollTo(0,0)}
+};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
